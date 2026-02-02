@@ -6,7 +6,6 @@ let isSelectionMode = false;
 let currentTagFilter = null;
 let currentEditingImage = null;
 let imageObserver = null;
-let isCollageMode = false;
 const photosPath = 'Fridah_sPhotos/';
 const availableTags = ['safari visit', 'community visit', 'visiting dr. jan low', 'wowzi', 'hackathon', 'usiu', 'un', 'olesamara', 'nairobi stock exchange'];
 
@@ -172,14 +171,12 @@ function renderGallery(images) {
                     <video src="${image.path}" preload="metadata" muted>
                         Your browser does not support the video tag.
                     </video>
-                    <div class="gallery-item-title">${displayName}</div>
                 </div>
             `;
         } else {
             return `
                 <div class="gallery-item" data-index="${index}" data-filename="${image.filename}">
-                    <img data-src="${image.path}" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22210%22%3E%3Crect fill=%22%23141414%22 width=%22280%22 height=%22210%22/%3E%3C/svg%3E" alt="${displayName}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23141414%22 width=%22200%22 height=%22200%22/%3E%3Ctext fill=%22%23808080%22 font-family=%22sans-serif%22 font-size=%2214%22 dy=%2210.5%22 font-weight=%22400%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22%3EImage not found%3C/text%3E%3C/svg%3E'">
-                    <div class="gallery-item-title">${displayName}</div>
+                    <img data-src="${image.path}" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22210%22%3E%3Crect fill=%22%23141414%22 width=%22280%22 height=%22210%22/%3E%3C/svg%3E" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.style.display='none';">
                 </div>
             `;
         }
@@ -224,8 +221,7 @@ function toggleSelectionMode() {
     }
     
     // Re-render gallery to show/hide checkboxes
-    const activeFilter = document.querySelector('.nav-btn.active').dataset.filter;
-    filterGallery(activeFilter);
+    filterGallery();
 }
 
 // Toggle image selection
@@ -305,8 +301,7 @@ function deleteSelectedImages() {
     updateSelectionUI();
     
     // Re-render gallery
-    const activeFilter = document.querySelector('.nav-btn.active').dataset.filter;
-    filterGallery(activeFilter);
+    filterGallery();
     updatePhotoCount(allImages.length);
     
     alert(`Generated deletion script for ${filesToDelete.length} image(s).\n\nPlease review delete_files.sh before running it.`);
@@ -429,12 +424,11 @@ function saveTags() {
             `<span class="lightbox-tag">${getTagDisplayName(tag)}</span>`
         ).join('');
     } else {
-        lightboxTags.innerHTML = '<span class="lightbox-tag" style="opacity: 0.5;">No tags</span>';
+        lightboxTags.innerHTML = '';
     }
     
     // Re-render gallery to show updated tags
-    const activeFilter = document.querySelector('.nav-btn.active').dataset.filter;
-    filterGallery(activeFilter);
+    filterGallery();
     
     closeTagEditor();
 }
@@ -522,8 +516,7 @@ function filterByTag(tag) {
     });
     
     // Apply filters
-    const activeFilter = document.querySelector('.nav-btn.active').dataset.filter;
-    filterGallery(activeFilter);
+    filterGallery();
 }
 
 // Setup event listeners
@@ -540,35 +533,7 @@ function setupEventListeners() {
     document.querySelectorAll('.tag-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             filterByTag(btn.dataset.tag);
-            // Update collage if in collage mode
-            if (isCollageMode) {
-                renderCollage();
-            }
         });
-    });
-    
-    // Filter buttons and Collage button
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            if (btn.id === 'collageBtn') {
-                toggleCollageMode();
-            } else {
-                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                isCollageMode = false;
-                document.getElementById('galleryGrid').style.display = 'grid';
-                document.getElementById('collageContainer').style.display = 'none';
-                
-                const filter = btn.dataset.filter;
-                filterGallery(filter);
-            }
-        });
-    });
-    
-    // Search input
-    const searchInput = document.getElementById('searchInput');
-    searchInput.addEventListener('input', (e) => {
-        searchGallery(e.target.value);
     });
     
     // Lightbox controls
@@ -601,109 +566,9 @@ function setupEventListeners() {
     });
 }
 
-// Toggle collage mode
-function toggleCollageMode() {
-    isCollageMode = !isCollageMode;
-    const collageBtn = document.getElementById('collageBtn');
-    const galleryGrid = document.getElementById('galleryGrid');
-    const collageContainer = document.getElementById('collageContainer');
-    
-    // Update filter buttons
-    document.querySelectorAll('.nav-btn[data-filter]').forEach(b => b.classList.remove('active'));
-    
-    if (isCollageMode) {
-        collageBtn.classList.add('active');
-        galleryGrid.style.display = 'none';
-        collageContainer.style.display = 'block';
-        renderCollage();
-    } else {
-        collageBtn.classList.remove('active');
-        galleryGrid.style.display = 'grid';
-        collageContainer.style.display = 'none';
-    }
-}
-
-// Render collage view
-function renderCollage() {
-    const collageContainer = document.getElementById('collageContainer');
-    let filtered = allImages;
-    
-    // Apply tag filter if active
-    if (currentTagFilter) {
-        filtered = filtered.filter(img => 
-            img.tags && img.tags.includes(currentTagFilter)
-        );
-    }
-    
-    // Limit to 20 images for collage
-    const collageImages = filtered.slice(0, 20);
-    
-    if (collageImages.length === 0) {
-        collageContainer.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--text-secondary);">No images to display in collage.</p>';
-        return;
-    }
-    
-    // Create collage layout
-    const collageHtml = collageImages.map((image, index) => {
-        const displayName = image.filename.replace(/\.[^/.]+$/, '').replace(/_/g, ' ');
-        const sizeClass = index % 7 === 0 ? 'collage-large' : index % 3 === 0 ? 'collage-medium' : 'collage-small';
-        
-        if (image.isVideo) {
-            return `
-                <div class="collage-item ${sizeClass}" data-index="${index}">
-                    <video src="${image.path}" preload="metadata" muted>
-                        Your browser does not support the video tag.
-                    </video>
-                    <div class="collage-overlay">
-                        <span class="collage-title">${displayName}</span>
-                    </div>
-                </div>
-            `;
-        } else {
-            return `
-                <div class="collage-item ${sizeClass}" data-index="${index}">
-                    <img src="${image.path}" alt="${displayName}" loading="lazy">
-                    <div class="collage-overlay">
-                        <span class="collage-title">${displayName}</span>
-                    </div>
-                </div>
-            `;
-        }
-    }).join('');
-    
-    collageContainer.innerHTML = collageHtml;
-    
-    // Add click handlers
-    document.querySelectorAll('.collage-item').forEach(item => {
-        item.addEventListener('click', () => {
-            const index = parseInt(item.dataset.index);
-            const filteredImages = currentTagFilter 
-                ? allImages.filter(img => img.tags && img.tags.includes(currentTagFilter))
-                : allImages;
-            const actualIndex = allImages.findIndex(img => img.filename === filteredImages[index].filename);
-            if (actualIndex !== -1) {
-                openLightbox(actualIndex, allImages);
-            }
-        });
-    });
-}
-
 // Filter gallery
-function filterGallery(filter) {
+function filterGallery() {
     let filtered = allImages;
-    
-    // Apply type filter
-    switch(filter) {
-        case 'recent':
-            filtered = allImages.filter(img => img.isRecent);
-            break;
-        case 'hdr':
-            filtered = allImages.filter(img => img.isHDR);
-            break;
-        case 'all':
-        default:
-            filtered = allImages;
-    }
     
     // Apply tag filter if active
     if (currentTagFilter) {
@@ -716,30 +581,7 @@ function filterGallery(filter) {
     updatePhotoCount(filtered.length);
 }
 
-// Search gallery
-function searchGallery(query) {
-    if (!query.trim()) {
-        const activeFilter = document.querySelector('.nav-btn.active')?.dataset.filter || 'all';
-        filterGallery(activeFilter);
-        return;
-    }
-    
-    const searchTerm = query.toLowerCase();
-    let filtered = allImages.filter(img => 
-        img.filename.toLowerCase().includes(searchTerm) ||
-        img.filename.toLowerCase().replace(/\.[^/.]+$/, '').includes(searchTerm)
-    );
-    
-    // Apply tag filter if active
-    if (currentTagFilter) {
-        filtered = filtered.filter(img => 
-            img.tags && img.tags.includes(currentTagFilter)
-        );
-    }
-    
-    renderGallery(filtered);
-    updatePhotoCount(filtered.length);
-}
+// Search gallery (removed)
 
 // Update photo count
 function updatePhotoCount(count) {
@@ -802,7 +644,7 @@ function openLightbox(index, images = allImages) {
         }
     }
     
-    lightboxCaption.textContent = `${displayName} (${index + 1} of ${images.length})`;
+    lightboxCaption.textContent = `${index + 1} of ${images.length}`;
     
     // Display tags
     if (tags.length > 0) {
@@ -810,7 +652,7 @@ function openLightbox(index, images = allImages) {
             `<span class="lightbox-tag">${getTagDisplayName(tag)}</span>`
         ).join('');
     } else {
-        lightboxTags.innerHTML = '<span style="opacity: 0.7;">No tags</span>';
+        lightboxTags.innerHTML = '';
     }
     
     lightbox.classList.add('show');
@@ -847,30 +689,9 @@ function navigateLightbox(direction) {
     openLightbox(currentImageIndex, filteredImages);
 }
 
-// Get currently filtered images based on active filter/search
+// Get currently filtered images
 function getCurrentFilteredImages() {
-    const searchQuery = document.getElementById('searchInput').value.toLowerCase();
-    const activeFilter = document.querySelector('.nav-btn.active').dataset.filter;
-    
     let filtered = allImages;
-    
-    // Apply filter
-    switch(activeFilter) {
-        case 'recent':
-            filtered = allImages.filter(img => img.isRecent);
-            break;
-        case 'hdr':
-            filtered = allImages.filter(img => img.isHDR);
-            break;
-    }
-    
-    // Apply search
-    if (searchQuery.trim()) {
-        filtered = filtered.filter(img => 
-            img.filename.toLowerCase().includes(searchQuery) ||
-            img.filename.toLowerCase().replace(/\.[^/.]+$/, '').includes(searchQuery)
-        );
-    }
     
     // Apply tag filter if active
     if (currentTagFilter) {
