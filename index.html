@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>SMART 2025-26 Kenyan Projects Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1 class="title">SMART 2025-26</h1>
+            <p class="subtitle">Kenyan Projects Gallery</p>
+            <p class="meta">Cornell University | Dr. Fridah Mubichi-Kut</p>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="nav-primary">
+                <button class="nav-btn active" data-filter="all">All</button>
+                <button class="nav-btn" data-filter="recent">Recent</button>
+                <button class="nav-btn" data-filter="hdr">HDR</button>
+            </div>
+            <div class="nav-tags">
+                <button class="tag-btn" data-tag="safari visit">Safari Visit</button>
+                <button class="tag-btn" data-tag="community visit">Community Visit</button>
+                <button class="tag-btn" data-tag="visiting dr. jan low">Dr. Jan Low</button>
+                <button class="tag-btn" data-tag="wowzi">Wowzi</button>
+                <button class="tag-btn" data-tag="hackathon">Hackathon</button>
+                <button class="tag-btn" data-tag="usiu">USIU</button>
+                <button class="tag-btn" data-tag="un">UN</button>
+                <button class="tag-btn" data-tag="olesamara">Olesamara</button>
+                <button class="tag-btn" data-tag="nairobi stock exchange">NSE</button>
+            </div>
+            <div class="nav-search">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search...">
+            </div>
+        </div>
+    </nav>
+
+    <main class="main">
+        <div class="gallery-controls">
+            <div class="gallery-stats">
+                <span id="photoCount">40</span> <span class="stats-label">photos</span>
+            </div>
+        </div>
+
+        <div class="gallery-container">
+            <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+        </div>
+    </main>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-backdrop"></div>
+        <button class="lightbox-close" id="lightboxClose">&times;</button>
+        <button class="lightbox-nav prev" id="lightboxPrev">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+        <button class="lightbox-nav next" id="lightboxNext">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6"/>
+            </svg>
+        </button>
+        <div class="lightbox-content">
+            <div class="lightbox-media">
+                <img id="lightboxImage" src="" alt="" loading="eager">
+            </div>
+            <div class="lightbox-info">
+                <p id="lightboxCaption" class="lightbox-filename"></p>
+                <div class="lightbox-tags" id="lightboxTags"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tag Editor -->
+    <div class="modal" id="tagEditorModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Tags</h3>
+                <button class="modal-close" id="tagEditorClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-filename" id="tagEditorFilename"></p>
+                <div class="tag-options">
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="safari visit">
+                        <span>Safari Visit</span>
+                    </label>
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="community visit">
+                        <span>Community Visit</span>
+                    </label>
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="visiting dr. jan low">
+                        <span>Visiting Dr. Jan Low</span>
+                    </label>
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="wowzi">
+                        <span>Wowzi</span>
+                    </label>
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="hackathon">
+                        <span>Hackathon</span>
+                    </label>
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="usiu">
+                        <span>USIU</span>
+                    </label>
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="un">
+                        <span>UN</span>
+                    </label>
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="olesamara">
+                        <span>Olesamara</span>
+                    </label>
+                    <label class="tag-checkbox">
+                        <input type="checkbox" value="nairobi stock exchange">
+                        <span>Nairobi Stock Exchange</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="saveTagsBtn">Save</button>
+                <button class="btn-secondary" id="hardcodeTagsBtn">Export JSON</button>
+                <button class="btn-secondary" id="cancelTagsBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
