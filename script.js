@@ -6,6 +6,7 @@ let isSelectionMode = false;
 let currentTagFilter = null;
 let currentEditingImage = null;
 let imageObserver = null;
+let isCollageMode = false;
 const photosPath = 'Fridah_sPhotos/';
 const availableTags = ['safari visit', 'community visit', 'visiting dr. jan low', 'wowzi', 'hackathon', 'usiu', 'un', 'olesamara', 'nairobi stock exchange'];
 
@@ -539,17 +540,28 @@ function setupEventListeners() {
     document.querySelectorAll('.tag-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             filterByTag(btn.dataset.tag);
+            // Update collage if in collage mode
+            if (isCollageMode) {
+                renderCollage();
+            }
         });
     });
     
-    // Filter buttons
+    // Filter buttons and Collage button
     document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            
-            const filter = btn.dataset.filter;
-            filterGallery(filter);
+            if (btn.id === 'collageBtn') {
+                toggleCollageMode();
+            } else {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                isCollageMode = false;
+                document.getElementById('galleryGrid').style.display = 'grid';
+                document.getElementById('collageContainer').style.display = 'none';
+                
+                const filter = btn.dataset.filter;
+                filterGallery(filter);
+            }
         });
     });
     
@@ -586,6 +598,93 @@ function setupEventListeners() {
         if (e.target.id === 'tagEditorModal') {
             closeTagEditor();
         }
+    });
+}
+
+// Toggle collage mode
+function toggleCollageMode() {
+    isCollageMode = !isCollageMode;
+    const collageBtn = document.getElementById('collageBtn');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const collageContainer = document.getElementById('collageContainer');
+    
+    // Update filter buttons
+    document.querySelectorAll('.nav-btn[data-filter]').forEach(b => b.classList.remove('active'));
+    
+    if (isCollageMode) {
+        collageBtn.classList.add('active');
+        galleryGrid.style.display = 'none';
+        collageContainer.style.display = 'block';
+        renderCollage();
+    } else {
+        collageBtn.classList.remove('active');
+        galleryGrid.style.display = 'grid';
+        collageContainer.style.display = 'none';
+    }
+}
+
+// Render collage view
+function renderCollage() {
+    const collageContainer = document.getElementById('collageContainer');
+    let filtered = allImages;
+    
+    // Apply tag filter if active
+    if (currentTagFilter) {
+        filtered = filtered.filter(img => 
+            img.tags && img.tags.includes(currentTagFilter)
+        );
+    }
+    
+    // Limit to 20 images for collage
+    const collageImages = filtered.slice(0, 20);
+    
+    if (collageImages.length === 0) {
+        collageContainer.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--text-secondary);">No images to display in collage.</p>';
+        return;
+    }
+    
+    // Create collage layout
+    const collageHtml = collageImages.map((image, index) => {
+        const displayName = image.filename.replace(/\.[^/.]+$/, '').replace(/_/g, ' ');
+        const sizeClass = index % 7 === 0 ? 'collage-large' : index % 3 === 0 ? 'collage-medium' : 'collage-small';
+        
+        if (image.isVideo) {
+            return `
+                <div class="collage-item ${sizeClass}" data-index="${index}">
+                    <video src="${image.path}" preload="metadata" muted>
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="collage-overlay">
+                        <span class="collage-title">${displayName}</span>
+                    </div>
+                </div>
+            `;
+        } else {
+            return `
+                <div class="collage-item ${sizeClass}" data-index="${index}">
+                    <img src="${image.path}" alt="${displayName}" loading="lazy">
+                    <div class="collage-overlay">
+                        <span class="collage-title">${displayName}</span>
+                    </div>
+                </div>
+            `;
+        }
+    }).join('');
+    
+    collageContainer.innerHTML = collageHtml;
+    
+    // Add click handlers
+    document.querySelectorAll('.collage-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const index = parseInt(item.dataset.index);
+            const filteredImages = currentTagFilter 
+                ? allImages.filter(img => img.tags && img.tags.includes(currentTagFilter))
+                : allImages;
+            const actualIndex = allImages.findIndex(img => img.filename === filteredImages[index].filename);
+            if (actualIndex !== -1) {
+                openLightbox(actualIndex, allImages);
+            }
+        });
     });
 }
 
@@ -644,7 +743,7 @@ function searchGallery(query) {
 
 // Update photo count
 function updatePhotoCount(count) {
-    document.getElementById('photoCount').textContent = count;
+    // Photo count removed
 }
 
 // Get tag display name with emoji

@@ -14,8 +14,8 @@
     <header class="header">
         <div class="header-content">
             <h1 class="title">SMART 2025-26</h1>
-            <p class="subtitle">Kenyan Projects Gallery</p>
-            <p class="meta">Cornell University | Dr. Fridah Mubichi-Kut</p>
+            <p class="subtitle">Projects Gallery</p>
+            <p class="meta">Cornell University</p>
         </div>
     </header>
 
@@ -25,6 +25,7 @@
                 <button class="nav-btn active" data-filter="all">All</button>
                 <button class="nav-btn" data-filter="recent">Recent</button>
                 <button class="nav-btn" data-filter="hdr">HDR</button>
+                <button class="nav-btn" id="collageBtn">Collage</button>
             </div>
             <div class="nav-tags">
                 <button class="tag-btn" data-tag="safari visit">Safari Visit</button>
@@ -45,13 +46,11 @@
 
     <main class="main">
         <div class="gallery-controls">
-            <div class="gallery-stats">
-                <span id="photoCount">40</span> <span class="stats-label">photos</span>
-            </div>
         </div>
 
         <div class="gallery-container">
             <div class="gallery-grid" id="galleryGrid"></div>
+            <div class="collage-container" id="collageContainer" style="display: none;"></div>
         </div>
         
         <div class="loading" id="loading">
